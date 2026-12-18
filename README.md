@@ -1,12 +1,1 @@
 # Memories API
-
-API Backend desenvolvida com Node.js, Express e MongoDB para gerenciar memórias.
-
-## Backend
-
-```powershell
-cd backend
-npm install
-Copy-Item .env.example .env
-npm run dev
-```
