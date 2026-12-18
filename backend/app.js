@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const connectDatabase = require("./db/conn");
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -14,6 +15,16 @@ app.get("/", (req, res) => {
   res.json({ message: "Memories API" });
 });
 
-app.listen(port, () => {
-  console.log(`Server started on port ${port}`);
-});
+async function startServer() {
+  try {
+    await connectDatabase();
+  } catch (error) {
+    console.error(`Falha ao conectar ao MongoDB: ${error.message}`);
+  }
+
+  app.listen(port, () => {
+    console.log(`Server started on port ${port}`);
+  });
+}
+
+startServer();
