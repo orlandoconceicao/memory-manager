@@ -1,8 +1,23 @@
 const Memory = require("../models/Memory");
+const fs = require("fs");
+const path = require("path");
+
+function removeOldImage(memory) {
+  if (!memory?.src) return;
+
+  const imagePath = path.join(__dirname, "..", "public", memory.src);
+
+  fs.unlink(imagePath, (error) => {
+    if (error && error.code !== "ENOENT") {
+      console.error(`Falha ao remover imagem antiga: ${error.message}`);
+    }
+  });
+}
 
 async function createMemory(req, res) {
   try {
-    const { title, src, description } = req.body;
+    const { title, description } = req.body;
+    const src = req.file ? `images/${req.file.filename}` : null;
 
     if (!title || !src || !description) {
       return res.status(400).json({
@@ -45,8 +60,14 @@ async function updateMemory(req, res) {
     const updateData = {};
 
     if (req.body.title) updateData.title = req.body.title;
-    if (req.body.src) updateData.src = req.body.src;
     if (req.body.description) updateData.description = req.body.description;
+    if (req.file) updateData.src = `images/${req.file.filename}`;
+
+    const oldMemory = await Memory.findById(req.params.id);
+
+    if (!oldMemory) {
+      return res.status(404).json({ msg: "Memória não encontrada!" });
+    }
 
     const memory = await Memory.findByIdAndUpdate(
       req.params.id,
@@ -54,9 +75,7 @@ async function updateMemory(req, res) {
       { new: true, runValidators: true }
     );
 
-    if (!memory) {
-      return res.status(404).json({ msg: "Memória não encontrada!" });
-    }
+    if (req.file) removeOldImage(oldMemory);
 
     return res.json(memory);
   } catch (error) {
@@ -71,6 +90,8 @@ async function deleteMemory(req, res) {
     if (!memory) {
       return res.status(404).json({ msg: "Memória não encontrada!" });
     }
+
+    removeOldImage(memory);
 
     return res.json({ msg: "Memória excluída" });
   } catch (error) {

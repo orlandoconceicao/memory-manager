@@ -1,4 +1,5 @@
 const express = require("express");
+const upload = require("./helpers/upload");
 const {
   createMemory,
   getMemories,
@@ -11,10 +12,10 @@ const {
 
 const router = express.Router();
 
-router.post("/", createMemory);
+router.post("/", upload.single("image"), createMemory);
 router.get("/", getMemories);
 router.get("/:id", getMemoryById);
-router.patch("/:id", updateMemory);
+router.patch("/:id", upload.single("image"), updateMemory);
 router.delete("/:id", deleteMemory);
 router.patch("/favorite/:id", toggleFavorite);
 router.patch("/:id/comment", addComment);
